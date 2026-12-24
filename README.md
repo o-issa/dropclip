@@ -5,10 +5,13 @@ No server, no account, no ads.
 
 ## Use
 
-1. In YouTube, tap **Share** and choose **DropClip** (or paste a link in the app).
+1. In YouTube, tap **Share** and choose **DropClip**, or paste one or more links in the app.
 2. Check the name and picture shown above the link.
 3. Choose MP3, or MP4 with a maximum quality.
-4. Tap **Download**. Files are saved in `Downloads/DropClip`.
+4. Tap **Add to queue**. Downloads run one by one and are saved in `Downloads/DropClip`.
+
+A failed download doesn't stop the others; tap **Retry** to try it again. The queue is kept
+only while the app is running.
 
 Needs Android 10 or newer.
 
@@ -32,10 +35,10 @@ creates a release.
 ## How it works
 
 - `MainActivity`: the screen and the Share menu entry
-- `DownloadService`: runs the download, converts it, copies it to Downloads
+- `DownloadService`: works through the queue: downloads, converts, copies to Downloads
 - `VideoPreview`: gets the name, channel and picture for a link
-- `Links`: finds the link in shared text
-- `DownloadState`: progress shared between the service and the screen
+- `Links`: finds the links in shared text
+- `DownloadQueue`: the list of downloads, shared between the service and the screen
 
 Downloading is done by [yt-dlp](https://github.com/yt-dlp/yt-dlp) and conversion by
 [FFmpeg](https://ffmpeg.org), through

@@ -11,8 +11,8 @@ android {
         applicationId = "dev.dropclip"
         minSdk = 29 // Android 10: lets us save to Downloads without a storage permission
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         ndk {
             // Real phones only. Some budget phones still run 32-bit Android.
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")

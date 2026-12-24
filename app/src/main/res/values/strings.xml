@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">DropClip</string>
     <string name="open_youtube">Open YouTube</string>
-    <string name="link_hint">Paste a video link</string>
+    <string name="link_hint">Paste one or more links</string>
     <string name="mp3">MP3 audio</string>
     <string name="mp4">MP4 video</string>
     <string name="quality">Maximum video quality</string>
@@ -10,12 +10,21 @@
     <string name="q360">360p</string>
     <string name="q720">720p</string>
     <string name="q1080">1080p</string>
-    <string name="download">Download</string>
+    <string name="download">Add to queue</string>
+    <string name="queue">Queue</string>
+    <string name="clear_finished">Clear finished</string>
+    <string name="many_links">%1$d links ready to add</string>
+    <string name="waiting">Waiting</string>
+    <string name="saved">Saved to Downloads/DropClip</string>
+    <string name="failed">Failed: %1$s</string>
+    <string name="cancelled">Cancelled</string>
+    <string name="remove">Remove</string>
+    <string name="retry">Retry</string>
     <string name="cancel">Cancel</string>
     <string name="bad_link">That is not a YouTube video link</string>
     <string name="preview_loading">Finding the video…</string>
     <string name="preview_failed">Couldn\'t find this video\'s name. Check the link before downloading.</string>
-    <string name="ready">In YouTube, tap Share and choose DropClip, or paste a link here.</string>
+    <string name="ready">In YouTube, tap Share and choose DropClip, or paste links here. They download one by one.</string>
     <string name="notice">Only save videos you own or have permission to download.</string>
     <string name="channel">Downloads</string>
 </resources>

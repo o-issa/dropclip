@@ -17,9 +17,11 @@ import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.RadioGroup
 import android.widget.TextView
+import android.widget.Toast
 import kotlin.concurrent.thread
 
 class MainActivity : Activity() {
@@ -27,12 +29,12 @@ class MainActivity : Activity() {
     private lateinit var format: RadioGroup
     private lateinit var quality: RadioGroup
     private lateinit var action: Button
-    private lateinit var progress: ProgressBar
-    private lateinit var status: TextView
+    private lateinit var queueList: LinearLayout
 
     private val mainThread = Handler(Looper.getMainLooper())
     private val previewLater = Runnable { loadPreviewFor(previewUrl) }
     private var previewUrl: String? = null
+    private var previewTitle: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,8 +44,7 @@ class MainActivity : Activity() {
         format = findViewById(R.id.format)
         quality = findViewById(R.id.quality)
         action = findViewById(R.id.action)
-        progress = findViewById(R.id.progress)
-        status = findViewById(R.id.status)
+        queueList = findViewById(R.id.queueList)
 
         val qualityRow = findViewById<View>(R.id.qualityRow)
         format.setOnCheckedChangeListener { _, id ->
@@ -51,9 +52,8 @@ class MainActivity : Activity() {
         }
         findViewById<Button>(R.id.openYoutube).setOnClickListener { openYoutube() }
         findViewById<Button>(R.id.paste).setOnClickListener { pasteLink() }
-        action.setOnClickListener {
-            if (DownloadState.busy) DownloadService.cancel(this) else startDownload()
-        }
+        action.setOnClickListener { addToQueue() }
+        findViewById<Button>(R.id.clearFinished).setOnClickListener { DownloadQueue.clearFinished() }
 
         link.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -75,32 +75,46 @@ class MainActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
-        DownloadState.listener = { showState() }
-        showState()
+        DownloadQueue.listener = { showQueue() }
+        showQueue()
     }
 
     override fun onStop() {
-        DownloadState.listener = null
+        DownloadQueue.listener = null
         super.onStop()
     }
 
     private fun readSharedLink(intent: Intent) {
         if (intent.action != Intent.ACTION_SEND) return
         val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return
-        link.setText(findVideoLink(text) ?: text)
+        fillLinks(text)
     }
 
     private fun pasteLink() {
         val clip = getSystemService(ClipboardManager::class.java).primaryClip ?: return
         if (clip.itemCount == 0) return
         val text = clip.getItemAt(0).coerceToText(this).toString()
-        link.setText(findVideoLink(text) ?: text)
+        fillLinks(text)
+    }
+
+    /** Keeps only the links when the text has some, so "Watch this: https://…" becomes the link. */
+    private fun fillLinks(text: String) {
+        link.setText(findVideoLinks(text).joinToString(" ").ifEmpty { text })
     }
 
     private fun linkChanged(text: String) {
-        val url = findVideoLink(text)
-        if (url == previewUrl) return
+        val urls = findVideoLinks(text)
+        if (urls.size > 1) {
+            previewUrl = null
+            previewTitle = null
+            mainThread.removeCallbacks(previewLater)
+            showPreview(getString(R.string.many_links, urls.size), "", null)
+            return
+        }
+        val url = urls.firstOrNull()
+        if (url != null && url == previewUrl) return
         previewUrl = url
+        previewTitle = null
         mainThread.removeCallbacks(previewLater)
         if (url == null) {
             findViewById<View>(R.id.preview).visibility = View.GONE
@@ -120,6 +134,7 @@ class MainActivity : Activity() {
                 if (preview == null) {
                     showPreview(getString(R.string.preview_failed), "", null)
                 } else {
+                    previewTitle = preview.title
                     showPreview(preview.title, preview.channel, preview.picture)
                 }
             }
@@ -139,13 +154,13 @@ class MainActivity : Activity() {
         try {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com")))
         } catch (e: ActivityNotFoundException) {
-            status.text = e.localizedMessage
+            Toast.makeText(this, e.localizedMessage, Toast.LENGTH_LONG).show()
         }
     }
 
-    private fun startDownload() {
-        val url = findVideoLink(link.text.toString())
-        if (url == null) {
+    private fun addToQueue() {
+        val urls = findVideoLinks(link.text.toString())
+        if (urls.isEmpty()) {
             link.error = getString(R.string.bad_link)
             return
         }
@@ -155,14 +170,63 @@ class MainActivity : Activity() {
             R.id.q1080 -> 1080
             else -> 720
         }
-        DownloadService.start(this, url, audioOnly, height)
+        val knownTitle = if (urls.size == 1) previewTitle else null
+        urls.forEach { DownloadQueue.add(it, audioOnly, height, knownTitle) }
+        DownloadService.start(this)
+        link.setText("") // ready for the next link
     }
 
-    private fun showState() {
-        action.setText(if (DownloadState.busy) R.string.cancel else R.string.download)
-        progress.visibility = if (DownloadState.busy) View.VISIBLE else View.GONE
-        progress.isIndeterminate = DownloadState.percent == 0
-        progress.progress = DownloadState.percent
-        status.text = DownloadState.message.ifEmpty { getString(R.string.ready) }
+    private fun showQueue() {
+        val items = DownloadQueue.snapshot()
+        // Rebuild the rows only when the list itself changed, not on every percent.
+        val shown = (0 until queueList.childCount).map { queueList.getChildAt(it).tag }
+        if (shown != items.map { it.id }) {
+            queueList.removeAllViews()
+            items.forEach {
+                val row = layoutInflater.inflate(R.layout.queue_item, queueList, false)
+                row.tag = it.id
+                queueList.addView(row)
+            }
+        }
+        items.forEachIndexed { index, item -> showItem(queueList.getChildAt(index), item) }
+
+        val finished = items.any { it.status != Status.WAITING && it.status != Status.RUNNING }
+        findViewById<View>(R.id.clearFinished).visibility = if (finished) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.emptyQueue).visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
+    }
+
+    private fun showItem(row: View, item: QueueItem) {
+        val status = item.status
+        val kind = if (item.audioOnly) "MP3" else "MP4 ${item.height}p"
+        val state = when (status) {
+            Status.WAITING -> getString(R.string.waiting)
+            Status.RUNNING -> item.detail
+            Status.DONE -> getString(R.string.saved)
+            Status.FAILED -> getString(R.string.failed, item.detail)
+            Status.CANCELLED -> getString(R.string.cancelled)
+        }
+        row.findViewById<TextView>(R.id.itemTitle).text = item.title
+        row.findViewById<TextView>(R.id.itemStatus).text = "$kind · $state"
+
+        val progress = row.findViewById<ProgressBar>(R.id.itemProgress)
+        progress.visibility = if (status == Status.RUNNING) View.VISIBLE else View.GONE
+        progress.isIndeterminate = item.percent == 0
+        progress.progress = item.percent
+
+        val button = row.findViewById<Button>(R.id.itemButton)
+        button.visibility = if (status == Status.DONE) View.GONE else View.VISIBLE
+        when (status) {
+            Status.WAITING, Status.RUNNING -> {
+                button.setText(if (status == Status.WAITING) R.string.remove else R.string.cancel)
+                button.setOnClickListener { DownloadQueue.cancel(item) }
+            }
+            else -> {
+                button.setText(R.string.retry)
+                button.setOnClickListener {
+                    DownloadQueue.retry(item)
+                    DownloadService.start(this)
+                }
+            }
+        }
     }
 }
