@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "dev.mediasaver"
+    namespace = "dev.dropclip"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "dev.mediasaver"
+        applicationId = "dev.dropclip"
         minSdk = 29 // Android 10: lets us save to Downloads without a storage permission
         targetSdk = 34
         versionCode = 1

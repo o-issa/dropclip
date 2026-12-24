@@ -1,4 +1,4 @@
-package dev.mediasaver
+package dev.dropclip
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -50,7 +50,7 @@ class DownloadService : Service() {
         DownloadState.set(true, 0, "Preparing…")
         thread {
             val result = try {
-                "Saved to Downloads/MediaSaver:\n" + download(url, audioOnly, height)
+                "Saved to Downloads/DropClip:\n" + download(url, audioOnly, height)
             } catch (e: Exception) {
                 if (cancelled) "Cancelled" else "Failed: " + shortError(e)
             }
@@ -131,7 +131,7 @@ class DownloadService : Service() {
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, file.name)
             put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
-            put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/MediaSaver")
+            put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/DropClip")
             put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
         val uri = contentResolver.insert(collection, values) ?: throw IOException("Could not create the file")

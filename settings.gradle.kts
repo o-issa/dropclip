@@ -11,5 +11,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "MediaSaver"
+rootProject.name = "DropClip"
 include(":app")

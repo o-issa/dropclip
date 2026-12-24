@@ -1,4 +1,4 @@
-package dev.mediasaver
+package dev.dropclip
 
 import java.net.URI
 

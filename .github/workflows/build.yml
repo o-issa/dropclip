@@ -25,7 +25,7 @@ jobs:
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: MediaSaver-apk
+          name: DropClip-apk
           path: app/build/outputs/apk/debug/app-debug.apk
 
   release:
@@ -37,9 +37,9 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: MediaSaver-apk
+          name: DropClip-apk
       - run: |
-          mv app-debug.apk MediaSaver.apk
-          gh release create "$GITHUB_REF_NAME" MediaSaver.apk --repo "$GITHUB_REPOSITORY" --generate-notes
+          mv app-debug.apk DropClip.apk
+          gh release create "$GITHUB_REF_NAME" DropClip.apk --repo "$GITHUB_REPOSITORY" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

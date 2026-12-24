@@ -1,19 +1,20 @@
-# MediaSaver
+# DropClip
 
 A small Android app that saves a video as MP3 or MP4, directly on the phone.
 No server, no account, no ads.
 
 ## Use
 
-1. In YouTube, tap **Share** and choose **MediaSaver** (or paste a link in the app).
-2. Choose MP3, or MP4 with a maximum quality.
-3. Tap **Download**. Files are saved in `Downloads/MediaSaver`.
+1. In YouTube, tap **Share** and choose **DropClip** (or paste a link in the app).
+2. Check the name and picture shown above the link.
+3. Choose MP3, or MP4 with a maximum quality.
+4. Tap **Download**. Files are saved in `Downloads/DropClip`.
 
 Needs Android 10 or newer.
 
 ## Install
 
-Download `MediaSaver.apk` from this repository's **Releases** page, open it on the phone,
+Download `DropClip.apk` from this repository's **Releases** page, open it on the phone,
 and allow installing from that source.
 
 These are test-signed builds: to move to a newer one, uninstall the old one first.
@@ -32,6 +33,7 @@ creates a release.
 
 - `MainActivity`: the screen and the Share menu entry
 - `DownloadService`: runs the download, converts it, copies it to Downloads
+- `VideoPreview`: gets the name, channel and picture for a link
 - `Links`: finds the link in shared text
 - `DownloadState`: progress shared between the service and the screen
 

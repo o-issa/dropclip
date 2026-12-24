@@ -7,41 +7,134 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="20dp">
 
-        <Button
-            android:id="@+id/openYoutube"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/open_youtube" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <EditText
-            android:id="@+id/link"
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/app_name"
+                android:textColor="@color/text"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/openYoutube"
+                style="?android:attr/borderlessButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/open_youtube"
+                android:textAllCaps="false"
+                android:textColor="@color/accent" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/preview"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:autofillHints=""
-            android:hint="@string/link_hint"
-            android:inputType="textUri"
-            android:minHeight="48dp" />
+            android:background="@drawable/panel"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="12dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/previewPicture"
+                android:layout_width="112dp"
+                android:layout_height="63dp"
+                android:layout_marginEnd="12dp"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/previewTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="3"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/previewChannel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/field"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/link"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:autofillHints=""
+                android:background="@null"
+                android:hint="@string/link_hint"
+                android:inputType="textUri"
+                android:minHeight="52dp"
+                android:paddingHorizontal="14dp"
+                android:textColor="@color/text"
+                android:textColorHint="@color/text_soft"
+                android:textSize="16sp" />
+
+            <Button
+                android:id="@+id/paste"
+                style="?android:attr/borderlessButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/paste"
+                android:textAllCaps="false"
+                android:textColor="@color/accent" />
+        </LinearLayout>
 
         <RadioGroup
             android:id="@+id/format"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:checkedButton="@+id/mp3">
+            android:checkedButton="@+id/mp3"
+            android:orientation="horizontal">
 
             <RadioButton
-                android:id="@id/mp3"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
+                android:id="@+id/mp3"
+                style="@style/Choice"
+                android:drawableTop="@drawable/ic_music"
+                android:drawablePadding="4dp"
+                android:paddingVertical="14dp"
                 android:text="@string/mp3" />
 
             <RadioButton
                 android:id="@+id/mp4"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
+                style="@style/Choice"
+                android:layout_marginStart="10dp"
+                android:drawableTop="@drawable/ic_video"
+                android:drawablePadding="4dp"
+                android:paddingVertical="14dp"
                 android:text="@string/mp4" />
         </RadioGroup>
 
@@ -49,48 +142,86 @@
             android:id="@+id/qualityRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
             android:orientation="vertical"
             android:visibility="gone">
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:labelFor="@+id/quality"
-                android:text="@string/quality" />
+                android:layout_marginBottom="8dp"
+                android:text="@string/quality"
+                android:textColor="@color/text_soft" />
 
-            <Spinner
-                android:id="@id/quality"
+            <RadioGroup
+                android:id="@+id/quality"
                 android:layout_width="match_parent"
-                android:layout_height="48dp" />
+                android:layout_height="wrap_content"
+                android:checkedButton="@+id/q720"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/q360"
+                    style="@style/Choice"
+                    android:text="@string/q360" />
+
+                <RadioButton
+                    android:id="@+id/q720"
+                    style="@style/Choice"
+                    android:layout_marginStart="10dp"
+                    android:text="@string/q720" />
+
+                <RadioButton
+                    android:id="@+id/q1080"
+                    style="@style/Choice"
+                    android:layout_marginStart="10dp"
+                    android:text="@string/q1080" />
+            </RadioGroup>
         </LinearLayout>
 
         <Button
             android:id="@+id/action"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/download" />
+            android:layout_height="56dp"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/main_button"
+            android:stateListAnimator="@null"
+            android:text="@string/download"
+            android:textAllCaps="false"
+            android:textColor="@color/on_accent"
+            android:textSize="17sp"
+            android:textStyle="bold" />
 
-        <ProgressBar
-            android:id="@+id/progress"
-            style="?android:attr/progressBarStyleHorizontal"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:visibility="invisible" />
+            android:background="@drawable/panel"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                android:id="@+id/status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/text"
+                android:textIsSelectable="true"
+                android:textSize="16sp" />
+
+            <ProgressBar
+                android:id="@+id/progress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:visibility="gone" />
+        </LinearLayout>
 
         <TextView
-            android:id="@+id/status"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textIsSelectable="true"
-            android:textSize="16sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
-            android:text="@string/notice" />
+            android:layout_marginTop="20dp"
+            android:text="@string/notice"
+            android:textColor="@color/text_soft" />
     </LinearLayout>
 </ScrollView>
