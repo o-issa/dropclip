@@ -20,8 +20,8 @@ Needs Android 10 or newer.
 Download `DropClip.apk` from this repository's **Releases** page, open it on the phone,
 and allow installing from that source.
 
-These are test-signed builds: to move to a newer one, uninstall the old one first.
-Your downloaded files stay.
+Newer versions install over older ones. The exception is 0.2.0 and older: uninstall those
+first (your downloaded files stay).
 
 ## Build
 
